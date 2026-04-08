@@ -48,6 +48,16 @@ UPDATE_PACKAGE() {
 UPDATE_PACKAGE "argon" "chingjyu/luci-theme-argon" "main"
 UPDATE_PACKAGE "momo" "nikkinikki-org/OpenWrt-momo" "main"
 UPDATE_PACKAGE "qmodem" "FUjr/QModem" "main"
+UPDATE_PACKAGE "istore" "linkease/istore" "main" "name"
+
+# 修复 is-opkg 执行权限（编译前处理）
+ISTORE_OPKG_FILES=$(find ./istore -type f -name "is-opkg" 2>/dev/null)
+if [ -n "$ISTORE_OPKG_FILES" ]; then
+	while read -r OPKG_FILE; do
+		chmod 775 "$OPKG_FILE"
+		echo "Set permission 775: $OPKG_FILE"
+	done <<< "$ISTORE_OPKG_FILES"
+fi
 
 #更新软件包版本
 UPDATE_VERSION() {

@@ -38,11 +38,42 @@ echo "CONFIG_PACKAGE_luci=y" >> ./.config
 echo "CONFIG_LUCI_LANG_zh_Hans=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-theme-$WRT_THEME=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-app-$WRT_THEME-config=y" >> ./.config
+echo "CONFIG_PACKAGE_opkg=y" >> ./.config
+echo "CONFIG_PACKAGE_apk=n" >> ./.config
+echo "CONFIG_USE_APK=n" >> ./.config
+echo "CONFIG_USE_OPKG=y" >> ./.config
 
 #手动调整的插件
 if [ -n "$WRT_PACKAGE" ]; then
 	echo -e "$WRT_PACKAGE" >> ./.config
 fi
+
+# 预置 iStore 所需 opkg 配置
+mkdir -p ./package/base-files/files/etc/opkg
+cat <<'EOF' > ./package/base-files/files/etc/opkg.conf
+dest root /
+dest ram /tmp
+lists_dir ext /var/opkg-lists
+option overlay_root /overlay
+EOF
+
+cat <<'EOF' > ./package/base-files/files/etc/opkg/compatfeeds.conf
+src/gz istore_compat https://istore.istoreos.com/repo/all/compat
+EOF
+
+cat <<'EOF' > ./package/base-files/files/etc/opkg/customfeeds.conf
+# add your custom package feeds here
+#
+# src/gz example_feed_name http://www.example.com/path/to/files
+EOF
+
+cat <<'EOF' > ./package/base-files/files/etc/opkg/distfeeds.conf
+src/gz hwrt_base https://chinanet.mirrors.ustc.edu.cn/openwrt/releases/24.10.5/packages/aarch64_cortex-a53/base
+src/gz hwrt_luci https://chinanet.mirrors.ustc.edu.cn/openwrt/releases/24.10.5/packages/aarch64_cortex-a53/luci
+src/gz hwrt_packages https://chinanet.mirrors.ustc.edu.cn/openwrt/releases/24.10.5/packages/aarch64_cortex-a53/packages
+src/gz hwrt_routing https://chinanet.mirrors.ustc.edu.cn/openwrt/releases/24.10.5/packages/aarch64_cortex-a53/routing
+src/gz hwrt_telephony https://chinanet.mirrors.ustc.edu.cn/openwrt/releases/24.10.5/packages/aarch64_cortex-a53/telephony
+EOF
 
 #高通平台调整
 DTS_PATH="./target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/"
